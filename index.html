@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Email Verifier</title>
+  <meta name="description" content="Validate bulk email addresses instantly — format, MX records, disposable detection, and role address flagging." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Bulk <em>Email</em> Verifier</h1>
+      <p class="tagline">Format · MX · Disposable · Role — validated instantly</p>
+    </div>
+    <div class="header-legend">
+      <span class="legend-dot green"></span> Valid
+      <span class="legend-dot red"></span> Invalid
+      <span class="legend-dot amber"></span> Risky
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Step 1: Input -->
+    <section class="card" id="inputCard">
+      <div class="card-title">01 — Input</div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="paste">Paste emails</button>
+        <button class="tab" data-tab="upload">Upload file</button>
+      </div>
+
+      <div class="panel active" id="panePaste">
+        <textarea
+          id="emailInput"
+          placeholder="Enter one email per line, or comma / semicolon separated:&#10;&#10;alice@example.com&#10;bob@company.org, carol@domain.net&#10;david@gmail.com"
+        ></textarea>
+      </div>
+
+      <div class="panel" id="paneUpload">
+        <div class="upload-zone" id="dropZone">
+          <span class="upload-icon">&#128196;</span>
+          <p>Drop a .txt or .csv file here, or click to browse</p>
+          <span>One email per line, or comma-separated columns</span>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,.csv" />
+      </div>
+    </section>
+
+    <!-- Step 2: Checks -->
+    <section class="card" id="checksCard">
+      <div class="card-title">02 — Checks</div>
+      <div class="checks-grid">
+
+        <div class="check-item">
+          <input type="checkbox" id="chkFormat" checked />
+          <label for="chkFormat">
+            <span class="check-name">Format validation</span>
+            <span class="check-desc">RFC 5322 syntax — correct structure, valid characters, proper domain</span>
+          </label>
+        </div>
+
+        <div class="check-item">
+          <input type="checkbox" id="chkMx" checked />
+          <label for="chkMx">
+            <span class="check-name">MX record lookup</span>
+            <span class="check-desc">Verifies domain has active mail exchanger records to receive email</span>
+          </label>
+        </div>
+
+        <div class="check-item">
+          <input type="checkbox" id="chkDisposable" checked />
+          <label for="chkDisposable">
+            <span class="check-name">Disposable detection</span>
+            <span class="check-desc">Flags known temporary / throwaway email service domains</span>
+          </label>
+        </div>
+
+        <div class="check-item">
+          <input type="checkbox" id="chkRole" checked />
+          <label for="chkRole">
+            <span class="check-name">Role address detection</span>
+            <span class="check-desc">Flags functional addresses like info@, admin@, noreply@, support@</span>
+          </label>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn-primary" id="verifyBtn">&#8594; Verify</button>
+      <button class="btn-secondary" id="clearBtn">Clear</button>
+      <span class="count-info" id="countInfo"></span>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">Preparing…</div>
+    </div>
+
+    <!-- Results -->
+    <section class="results-section" id="resultsSection">
+      <div class="card-title" style="margin-bottom: 0.75rem;">03 — Results</div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-valid">
+          <div class="stat-num" id="sValid">0</div>
+          <div class="stat-label">Valid</div>
+        </div>
+        <div class="stat-card stat-invalid">
+          <div class="stat-num" id="sInvalid">0</div>
+          <div class="stat-label">Invalid</div>
+        </div>
+        <div class="stat-card stat-risky">
+          <div class="stat-num" id="sRisky">0</div>
+          <div class="stat-label">Risky</div>
+        </div>
+        <div class="stat-card stat-total">
+          <div class="stat-num" id="sTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+
+      <div class="result-controls">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="valid">Valid</button>
+        <button class="filter-pill" data-filter="invalid">Invalid</button>
+        <button class="filter-pill" data-filter="risky">Risky</button>
+        <button class="export-btn" id="exportBtn">&#8595; Export CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Email address</th>
+              <th>Status</th>
+              <th>Checks</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody">
+            <tr><td colspan="4" class="empty-state">No results yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p>Bulk Email Verifier &mdash; client-side only, no data leaves your browser.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/verifier.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
